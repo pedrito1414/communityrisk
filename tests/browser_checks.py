@@ -88,6 +88,44 @@ def main():
             visit('')
             assert execute("return document.title.includes('Climate Resilient UK') && document.querySelectorAll('.card').length===3")
             screenshot('home-desktop')
+            dropdown = '.site-nav .nav-dropdown'
+            assert execute("return !document.querySelector(arguments[0]).open", [dropdown])
+            summary = request(f'/session/{session}/element', {'using':'css selector','value':dropdown + ' summary'})
+            summary_id = summary['element-6066-11e4-a52e-4f735466cecf']
+            request(f'/session/{session}/element/{summary_id}/value', {'text':'\ue007'})
+            assert execute('''
+                const menu = document.querySelector(arguments[0]);
+                const links = [...menu.querySelectorAll('a')];
+                return menu.open && links.every(link => link.getClientRects().length) &&
+                  links.map(link => link.textContent).join(', ') === 'By risk, By area, By postcode, Devon';
+            ''', [dropdown])
+            request(f'/session/{session}/window/rect', {'width':390,'height':844})
+            assert execute('''
+                const panel = document.querySelector('.nav-dropdown-links').getBoundingClientRect();
+                return panel.width > 0 && panel.left >= 0 && panel.right <= innerWidth;
+            ''')
+            request(f'/session/{session}/window/rect', {'width':1280,'height':1000})
+            request(f'/session/{session}/window/rect', {'width':320,'height':844})
+            assert execute('''
+                const about = document.querySelector('.nav-dropdown-about');
+                about.querySelector('summary').click();
+                const panel = about.querySelector('.nav-dropdown-links');
+                const bounds = panel.getBoundingClientRect();
+                return about.open && !document.querySelector(arguments[0]).open &&
+                  bounds.left >= 0 && bounds.right <= innerWidth &&
+                  [...panel.querySelectorAll('a')].map(link => link.textContent).join(', ') ===
+                    'About Climate Resilient UK, What we do';
+            ''', [dropdown])
+            request(f'/session/{session}/window/rect', {'width':1280,'height':1000})
+            visit('registers/?view=risk')
+            wait("document.getElementById('navRisk').getAttribute('aria-current')==='page'")
+            execute("document.querySelector(arguments[0] + ' summary').click(); document.getElementById('navArea').click()", [dropdown])
+            assert execute('''
+                const menu = document.querySelector(arguments[0]);
+                return !menu.open && document.activeElement === menu.querySelector('summary') &&
+                  document.getElementById('navArea').getAttribute('aria-current') === 'page';
+            ''', [dropdown])
+            print('PASS: Understand risk dropdown keyboard, mobile layout and explorer navigation')
             print('PASS: home menu and Pages subdirectory hosting')
             visit('devon/')
             wait("document.getElementById('mapStatus').textContent !== 'Loading the optional interactive map…'")

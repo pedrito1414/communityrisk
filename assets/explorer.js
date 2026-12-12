@@ -201,7 +201,18 @@ async function initialise() {
   $('region').insertAdjacentHTML('beforeend',forums.map(f=>`<option value="${f.code}">${esc(f.name)}</option>`).join(''));
   $('region').onchange=()=>{if($('region').value)selectArea($('region').value);else resetArea();};
   $('showAll').onclick=resetArea;
-  for(const [id,mode] of [['riskRoute','risk'],['areaRoute','area'],['navRisk','risk'],['navArea','area']]) $(id).addEventListener('click',event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();changeMode(mode);}});
+  for(const [id,mode] of [['riskRoute','risk'],['areaRoute','area'],['navRisk','risk'],['navArea','area']]) {
+    $(id).addEventListener('click',event=>{
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+      event.preventDefault();
+      changeMode(mode);
+      const dropdown=event.currentTarget.closest('.nav-dropdown');
+      if(dropdown) {
+        dropdown.open=false;
+        dropdown.querySelector('summary').focus();
+      }
+    });
+  }
   $('postcodeForm').addEventListener('submit',async event=>{
     event.preventDefault();if(lookupController)return;
     const postcode=$('postcode').value.trim().toUpperCase();
