@@ -129,6 +129,20 @@ def main():
             ''', [dropdown])
             print('PASS: Understand risk dropdown keyboard, mobile layout and explorer navigation')
             print('PASS: home menu and Pages subdirectory hosting')
+            for path in ('what-we-do/', 'what-else/'):
+                visit(path)
+                for width in (1024, 390):
+                    request(f'/session/{session}/window/rect', {'width':width,'height':840})
+                    assert execute('''
+                        const form = document.querySelector('main iframe');
+                        const column = form.parentElement.getBoundingClientRect();
+                        const frame = form.getBoundingClientRect();
+                        return Math.abs(frame.left - column.left) < 1 &&
+                          Math.abs(frame.right - column.right) < 1 &&
+                          frame.height >= 800 && frame.right <= innerWidth;
+                    '''), f'{path} form does not fit its content column at width {width}'
+            request(f'/session/{session}/window/rect', {'width':1280,'height':1000})
+            print('PASS: both Google Form embeds fit their article columns on laptop and mobile')
             visit('devon/')
             wait("document.getElementById('mapStatus').textContent !== 'Loading the optional interactive map…'")
             if '--live' in sys.argv:
