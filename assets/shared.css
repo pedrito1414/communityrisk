@@ -37,7 +37,8 @@
   inset-inline-start: 0;
   z-index: 1000;
   display: grid;
-  min-width: max-content;
+  width: max-content;
+  min-width: 13rem;
   padding: 4px;
   border: 1px solid #426359;
   border-radius: 6px;
@@ -46,12 +47,30 @@
 }
 
 .nav-dropdown-links a {
-  padding: 9px 12px;
+  display: block;
+  padding: 10px 12px;
+  border-radius: 4px;
 }
 
-@media (max-width: 420px) {
-  .nav-dropdown-about .nav-dropdown-links {
-    inset-inline-start: auto;
-    inset-inline-end: 0;
+.nav-dropdown-links a:hover,
+.nav-dropdown-links a:focus-visible {
+  background: #24483e;
+}
+
+@media (max-width: 600px) {
+  .site-nav {
+    position: relative;
+    z-index: 1000;
+  }
+
+  .nav-dropdown {
+    position: static;
+  }
+
+  .nav-dropdown-links {
+    inset-block-start: calc(100% + 4px);
+    inset-inline: 12px;
+    width: auto;
+    min-width: 0;
   }
 }

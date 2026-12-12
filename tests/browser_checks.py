@@ -96,13 +96,15 @@ def main():
             assert execute('''
                 const menu = document.querySelector(arguments[0]);
                 const links = [...menu.querySelectorAll('a')];
-                return menu.open && links.every(link => link.getClientRects().length) &&
-                  links.map(link => link.textContent).join(', ') === 'By risk, By area, By postcode, Devon';
+                return menu.open && links.every((link, index) => link.getClientRects().length &&
+                    (index === 0 || link.getBoundingClientRect().top >= links[index - 1].getBoundingClientRect().bottom)) &&
+                  links.map(link => link.textContent).join(', ') === 'By risk, By area, By postcode, Devon Risk Explorer';
             ''', [dropdown])
             request(f'/session/{session}/window/rect', {'width':390,'height':844})
             assert execute('''
                 const panel = document.querySelector('.nav-dropdown-links').getBoundingClientRect();
-                return panel.width > 0 && panel.left >= 0 && panel.right <= innerWidth;
+                return panel.width > 0 && panel.left >= 0 && panel.right <= innerWidth &&
+                  panel.top >= document.querySelector('.site-nav').getBoundingClientRect().bottom;
             ''')
             request(f'/session/{session}/window/rect', {'width':1280,'height':1000})
             request(f'/session/{session}/window/rect', {'width':320,'height':844})
