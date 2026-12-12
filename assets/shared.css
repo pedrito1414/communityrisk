@@ -46,7 +46,8 @@
   box-shadow: 0 6px 18px #0003;
 }
 
-.nav-dropdown-links a {
+.site-nav .nav-dropdown-links a {
+  font: inherit;
   display: block;
   padding: 10px 12px;
   border-radius: 4px;

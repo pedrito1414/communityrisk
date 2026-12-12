@@ -115,6 +115,8 @@ def main():
                 const bounds = panel.getBoundingClientRect();
                 return about.open && !document.querySelector(arguments[0]).open &&
                   bounds.left >= 0 && bounds.right <= innerWidth &&
+                  [...panel.querySelectorAll('a')].every(link =>
+                    getComputedStyle(link).font === getComputedStyle(panel).font) &&
                   [...panel.querySelectorAll('a')].map(link => link.textContent).join(', ') ===
                     'About Climate Resilient UK, What we do';
             ''', [dropdown])
