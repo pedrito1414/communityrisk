@@ -89,6 +89,11 @@ def main():
             assert execute("return document.title.includes('Climate Resilient UK') && document.querySelectorAll('.card').length===3")
             screenshot('home-desktop')
             dropdown = '.site-nav .nav-dropdown'
+            assert execute('''
+                const items = [...document.querySelector('.site-nav').children].slice(1);
+                return items.map(item => (item.querySelector('summary') || item).textContent).join(', ') ===
+                  'Understand risks, What else do you need to know?, About';
+            ''')
             assert execute("return !document.querySelector(arguments[0]).open", [dropdown])
             summary = request(f'/session/{session}/element', {'using':'css selector','value':dropdown + ' summary'})
             summary_id = summary['element-6066-11e4-a52e-4f735466cecf']
@@ -129,7 +134,7 @@ def main():
                 return !menu.open && document.activeElement === menu.querySelector('summary') &&
                   document.getElementById('navArea').getAttribute('aria-current') === 'page';
             ''', [dropdown])
-            print('PASS: Understand risk dropdown keyboard, mobile layout and explorer navigation')
+            print('PASS: Understand risks dropdown keyboard, mobile layout and explorer navigation')
             print('PASS: home menu and Pages subdirectory hosting')
             for path in ('what-we-do/', 'what-else/'):
                 visit(path)

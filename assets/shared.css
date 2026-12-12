@@ -46,6 +46,11 @@
   box-shadow: 0 6px 18px #0003;
 }
 
+.nav-dropdown-about .nav-dropdown-links {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
 .site-nav .nav-dropdown-links a {
   font: inherit;
   display: block;
